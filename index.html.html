@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Florian Familien-Dashboard</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --yellow-bg: #fef9c3;
+      --yellow-border: #fde047;
+      --yellow-text: #854d0e;
+      --pink-bg: #ffe4e6;
+      --pink-border: #fecdd3;
+      --pink-text: #9f1239;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin-bottom: 14px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .clock { color: var(--muted); font-size: 15px; margin-top: 4px; font-weight: 500; }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .banner-yellow {
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-border);
+      color: var(--yellow-text);
+    }
+    .banner-pink {
+      background: var(--pink-bg);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-header h2 { margin: 0; font-size: 19px; }
+    .stats { display: flex; gap: 16px; }
+    .stat { text-align: center; background: #f8fafc; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--border); }
+    .stat strong { display: block; font-size: 18px; color: var(--primary); }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #f8fafc;
+    }
+    input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--primary); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .filter-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+    ul.list { list-style: none; padding: 0; margin: 0; }
+    ul.list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 6px;
+    }
+    .done { text-decoration: line-through; opacity: 0.55; }
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .modal label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: var(--muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .hidden { display: none; }
+    .empty { text-align: center; color: var(--muted); padding: 20px; font-size: 14px; }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .tabs { gap: 6px; }
+      .tab { font-size: 13px; padding: 10px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Kopfzeile mit Live-Uhr -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">🏠</div>
+        <div>
+          <h1 id="dashTitle">Florian Familien-Dashboard</h1>
+          <div class="clock" id="liveClock">Lade Uhrzeit...</div>
+        </div>
+      </div>
+      <button class="btn" onclick="openSettings()">⚙️ Einstellungen</button>
+    </div>
+
+    <!-- Gelbes Info-Banner -->
+    <div class="banner banner-yellow">
+      <span id="infoBannerText">📢 Willkommen im gemeinsamen Familien-Dashboard! Hier sieht jeder alle Termine live.</span>
+      <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="openSettings()">Ändern</button>
+    </div>
+
+    <!-- Rosa Urlaubs-Countdown -->
+    <div class="banner banner-pink">
+      <span id="countdownLabel">🏖️ Noch 0 Tage bis: Nächster Familien-Urlaub</span>
+      <span id="countdownDays" style="font-weight:700;">0 Tage</span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" data-tab="kalender" onclick="switchTab('kalender')">📅 Kalender</div>
+      <div class="tab" data-tab="einkauf" onclick="switchTab('einkauf')">🛒 Einkauf</div>
+      <div class="tab" data-tab="pinnwand" onclick="switchTab('pinnwand')">📌 Pinnwand</div>
+    </div>
+
+    <!-- Bereich: Kalender -->
+    <div class="card" id="tab-kalender">
+      <div class="card-header">
+        <h2>📅 Familien-Kalender</h2>
+        <div class="stats">
+          <div class="stat"><strong id="statOpen">0</strong><span>Offen</span></div>
+          <div class="stat"><strong id="statHolidays">0</strong><span>Urlaube</span></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <input id="evTitle" placeholder="Termin-Titel (z. B. Sommerurlaub)" />
+        <input id="evDate" type="date" />
+        <input id="evWho" placeholder="Wer? (z. B. Florian / Alle)" />
+        <select id="evCat">
+          <option value="Termin">Termin / Arzt</option>
+          <option value="Urlaub">Urlaub</option>
+          <option value="Geburtstag">Geburtstag</option>
+          <option value="Haushalt">Haushalt</option>
+        </select>
+        <button class="btn btn-primary" onclick="addEvent()">+ Eintragen</button>
+      </div>
+      <div class="filters">
+        <button class="filter-pill active" onclick="setFilter('Alle', this)">Alle</button>
+        <button class="filter-pill" onclick="setFilter('Urlaub', this)">Urlaub</button>
+        <button class="filter-pill" onclick="setFilter('Termin', this)">Termine</button>
+        <button class="filter-pill" onclick="setFilter('Geburtstag', this)">Geburtstage</button>
+        <button class="filter-pill" onclick="setFilter('Haushalt', this)">Haushalt</button>
+      </div>
+      <ul class="list" id="eventList"></ul>
+    </div>
+
+    <!-- Bereich: Einkauf -->
+    <div class="card hidden" id="tab-einkauf">
+      <div class="card-header">
+        <h2>🛒 Einkaufsliste</h2>
+      </div>
+      <div class="form-grid">
+        <input id="shopItem" placeholder="Was wird gebraucht? (z. B. Milch, Brot)" />
+        <input id="shopWho" placeholder="Wer? (optional)" />
+        <button class="btn btn-primary" onclick="addShop()">+ Auf Liste</button>
+      </div>
+      <ul class="list" id="shopList"></ul>
+    </div>
+
+    <!-- Bereich: Pinnwand -->
+    <div class="card hidden" id="tab-pinnwand">
+      <div class="card-header">
+        <h2>📌 Familien-Pinnwand</h2>
+      </div>
+      <div class="form-grid">
+        <input id="noteWho" placeholder="Name (z. B. Florian)" />
+        <input id="noteText" placeholder="Nachricht für zu Hause..." />
+        <button class="btn btn-primary" onclick="addNote()">+ Anpinnen</button>
+      </div>
+      <ul class="list" id="noteList"></ul>
+    </div>
+  </div>
+
+  <!-- Einstellungen Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2 style="margin:0 0 10px;">⚙️ Dashboard-Einstellungen</h2>
+      <label>Name des Dashboards</label>
+      <input id="setDashTitle" />
+      <label>Gelbes Hinweis-Banner</label>
+      <input id="setInfoText" />
+      <label>Titel für den Countdown</label>
+      <input id="setCountdownName" />
+      <label>Datum für den Urlaubs-Countdown</label>
+      <input id="setCountdownDate" type="date" />
+      <div class="modal-actions">
+        <button class="btn" onclick="closeSettings()">Abbrechen</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate() + 196);
+    const isoDefault = defaultDate.toISOString().split("T")[0];
+
+    const STORE_KEY = "florian_familien_dashboard_v2";
+    const defaultData = {
+      settings: {
+        title: "Florian Familien-Dashboard",
+        info: "📢 Willkommen im gemeinsamen Familien-Dashboard! Hier sieht jeder alle Termine live.",
+        countdownName: "Nächster Familien-Urlaub",
+        countdownDate: isoDefault
+      },
+      events: [],
+      shopping: [],
+      notes: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || defaultData;
+    let currentFilter = "Alle";
+
+    function save() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const opts = { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" };
+      document.getElementById("liveClock").textContent = now.toLocaleDateString("de-DE", opts);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      ["kalender", "einkauf", "pinnwand"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== name);
+      });
+    }
+
+    function setFilter(cat, el) {
+      currentFilter = cat;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      renderAll();
+    }
+
+    function formatDate(d) {
+      if (!d) return "Ohne Datum";
+      const [y, m, day] = d.split("-");
+      return `${day}.${m}.${y}`;
+    }
+
+    function renderAll() {
+      document.title = state.settings.title;
+      document.getElementById("dashTitle").textContent = state.settings.title;
+      document.getElementById("infoBannerText").textContent = state.settings.info;
+
+      const target = new Date(state.settings.countdownDate + "T00:00:00");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diff = Math.max(0, Math.ceil((target - today) / (1000 * 60 * 60 * 24)));
+      document.getElementById("countdownLabel").textContent = `🏖️ Noch ${diff} Tage bis: ${state.settings.countdownName}`;
+      document.getElementById("countdownDays").textContent = `${diff} Tage`;
+
+      // Kalender Stats
+      document.getElementById("statOpen").textContent = state.events.length;
+      document.getElementById("statHolidays").textContent = state.events.filter(e => e.cat === "Urlaub").length;
+
+      // Kalender Liste
+      const evList = document.getElementById("eventList");
+      evList.innerHTML = "";
+      const filtered = state.events
+        .filter(e => currentFilter === "Alle" || e.cat === currentFilter)
+        .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+      if (filtered.length === 0) {
+        evList.innerHTML = `<div class="empty">Noch keine Termine in dieser Ansicht. Trag oben den ersten ein!</div>`;
+      } else {
+        filtered.forEach(ev => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div>
+              <strong>${ev.title}</strong><span class="badge">${ev.cat}</span>
+              <div class="item-meta">📅 ${formatDate(ev.date)} &nbsp;•&nbsp; 👤 ${ev.who || "Alle"}</div>
+            </div>
+            <button class="btn btn-danger" onclick="delEvent(${ev.id})">Löschen</button>
+          `;
+          evList.appendChild(li);
+        });
+      }
+
+      // Einkaufsliste
+      const shopList = document.getElementById("shopList");
+      shopList.innerHTML = "";
+      if (state.shopping.length === 0) {
+        shopList.innerHTML = `<div class="empty">Die Einkaufsliste ist leer.</div>`;
+      } else {
+        state.shopping.forEach(item => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="toggleShop(${item.id})">
+              <input type="checkbox" style="width:18px;height:18px;" ${item.done ? "checked" : ""} />
+              <div class="${item.done ? "done" : ""}">
+                <strong>${item.text}</strong>
+                ${item.who ? `<div class="item-meta">von ${item.who}</div>` : ""}
+              </div>
+            </div>
+            <button class="btn btn-danger" onclick="delShop(${item.id})">Löschen</button>
+          `;
+          shopList.appendChild(li);
+        });
+      }
+
+      // Pinnwand
+      const noteList = document.getElementById("noteList");
+      noteList.innerHTML = "";
+      if (state.notes.length === 0) {
+        noteList.innerHTML = `<div class="empty">Noch keine Nachrichten an der Pinnwand.</div>`;
+      } else {
+        state.notes.forEach(n => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div>
+              <strong>${n.who || "Familie"}</strong> <span class="item-meta">${n.time}</span>
+              <div style="margin-top:4px;">${n.text}</div>
+            </div>
+            <button class="btn btn-danger" onclick="delNote(${n.id})">Löschen</button>
+          `;
+          noteList.appendChild(li);
+        });
+      }
+    }
+
+    function addEvent() {
+      const title = document.getElementById("evTitle").value.trim();
+      if (!title) return;
+      state.events.push({
+        id: Date.now(),
+        title,
+        date: document.getElementById("evDate").value,
+        who: document.getElementById("evWho").value.trim() || "Alle",
+        cat: document.getElementById("evCat").value
+      });
+      document.getElementById("evTitle").value = "";
+      save();
+    }
+    function delEvent(id) { state.events = state.events.filter(e => e.id !== id); save(); }
+
+    function addShop() {
+      const text = document.getElementById("shopItem").value.trim();
+      if (!text) return;
+      state.shopping.unshift({ id: Date.now(), text, who: document.getElementById("shopWho").value.trim(), done: false });
+      document.getElementById("shopItem").value = "";
+      save();
+    }
+    function toggleShop(id) {
+      const item = state.shopping.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      save();
+    }
+    function delShop(id) { state.shopping = state.shopping.filter(i => i.id !== id); save(); }
+
+    function addNote() {
+      const text = document.getElementById("noteText").value.trim();
+      if (!text) return;
+      const now = new Date();
+      state.notes.unshift({
+        id: Date.now(),
+        who: document.getElementById("noteWho").value.trim() || "Familie",
+        text,
+        time: now.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+      document.getElementById("noteText").value = "";
+      save();
+    }
+    function delNote(id) { state.notes = state.notes.filter(n => n.id !== id); save(); }
+
+    function openSettings() {
+      document.getElementById("setDashTitle").value = state.settings.title;
+      document.getElementById("setInfoText").value = state.settings.info;
+      document.getElementById("setCountdownName").value = state.settings.countdownName;
+      document.getElementById("setCountdownDate").value = state.settings.countdownDate;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    function saveSettings() {
+      state.settings.title = document.getElementById("setDashTitle").value.trim() || "Florian Familien-Dashboard";
+      state.settings.info = document.getElementById("setInfoText").value.trim();
+      state.settings.countdownName = document.getElementById("setCountdownName").value.trim() || "Familien-Urlaub";
+      state.settings.countdownDate = document.getElementById("setCountdownDate").value || isoDefault;
+      closeSettings();
+      save();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
